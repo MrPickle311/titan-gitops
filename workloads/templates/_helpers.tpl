@@ -9,8 +9,6 @@
   value: "true"
 - name: PYROSCOPE_APPLICATION_NAME
   value: {{ . }}
-- name: PYROSCOPE_PROFILING_INTERVAL
-  value: 1ms
 - name: PYROSCOPE_PROFILER_ALLOC
   value: 128k
 - name: PYROSCOPE_LABELS
