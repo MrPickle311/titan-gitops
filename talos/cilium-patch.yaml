@@ -1,0 +1,10 @@
+# Switch CNI from Talos-bundled Flannel to Cilium (CILIUM-MIGRATION.md).
+# Cilium itself is installed by Helm / ArgoCD (bootstrap/cilium-app.yaml), with
+# kubeProxyReplacement, so kube-proxy is disabled too.
+# Apply to every node: talosctl patch mc -n <NODE_IP> --patch @cilium-patch.yaml
+cluster:
+  network:
+    cni:
+      name: none
+  proxy:
+    disabled: true

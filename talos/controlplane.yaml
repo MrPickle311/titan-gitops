@@ -271,13 +271,9 @@ cluster:
         
         # The CNI used.
         cni:
-            name: flannel # Name of CNI to use.
-            flannel:
-                # Tried and reverted (PMT-007): the bundled kube-network-policies
-                # sidecar conflicts with Istio's own iptables traffic redirect on
-                # meshed pods - broke Keycloak's outbound DB connection. Policy
-                # enforcement is handled by Calico (policy-only mode) instead.
-                kubeNetworkPoliciesEnabled: false
+            # Cilium (installed by bootstrap/cilium-app.yaml, see CILIUM-MIGRATION.md).
+            # Talos must not deploy a CNI of its own.
+            name: none
     token: wbyxr9.1pbiglg9pn04tsl8 # The [bootstrap token](https://kubernetes.io/docs/reference/access-authn-authz/bootstrap-tokens/) used to join the cluster.
     secretboxEncryptionSecret: lGuNHkA3Svymh4S5DIbcXs9gMmBKMJGC1PuXSUX5W6c= # A key used for the [encryption of secret data at rest](https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/).
     # The base64 encoded root certificate authority used by Kubernetes.
@@ -353,8 +349,8 @@ cluster:
     proxy:
         image: registry.k8s.io/kube-proxy:v1.35.0 # The container image used in the kube-proxy manifest.
         
-        # # Disable kube-proxy deployment on cluster bootstrap.
-        # disabled: false
+        # Cilium runs with kubeProxyReplacement - no kube-proxy.
+        disabled: true
     # Scheduler server specific configuration options.
     scheduler:
         image: registry.k8s.io/kube-scheduler:v1.35.0 # The container image used in the scheduler manifest.

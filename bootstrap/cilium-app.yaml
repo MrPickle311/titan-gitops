@@ -1,0 +1,62 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cilium
+  namespace: argocd
+  # No resources-finalizer: deleting this Application must never cascade-delete
+  # the CNI - that takes down the whole cluster network, ArgoCD included.
+spec:
+  project: default
+  source:
+    repoURL: 'https://helm.cilium.io'
+    targetRevision: 1.20.5
+    chart: cilium
+    helm:
+      # Must match what was installed by hand with `helm install` during the
+      # Flannel -> Cilium migration (CILIUM-MIGRATION.md); ArgoCD adopts that release.
+      valuesObject:
+        ipam:
+          mode: kubernetes            # keeps per-node podCIDRs from 10.244.0.0/16
+        kubeProxyReplacement: true    # kube-proxy disabled in Talos (talos/cilium-patch.yaml)
+        k8sServiceHost: localhost     # Talos KubePrism
+        k8sServicePort: 7445
+        cgroup:
+          autoMount:
+            enabled: false
+          hostRoot: /sys/fs/cgroup
+        securityContext:
+          capabilities:
+            ciliumAgent: [CHOWN, KILL, NET_ADMIN, NET_RAW, IPC_LOCK, SYS_ADMIN, SYS_RESOURCE, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+            cleanCiliumState: [NET_ADMIN, SYS_ADMIN, SYS_RESOURCE]
+        cni:
+          # istio-cni chains itself into Cilium's conflist; exclusive mode would delete it.
+          exclusive: false
+        socketLB:
+          # Required for Istio sidecars with kube-proxy replacement.
+          hostNamespaceOnly: true
+        bpf:
+          # Talos hostDNS forwardKubeDNSToHost needs legacy host routing.
+          hostLegacyRouting: true
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: kube-system
+  syncPolicy:
+    automated:
+      # prune off on purpose: a bad render must not delete CNI resources.
+      prune: false
+      selfHeal: true
+    syncOptions:
+      - RespectIgnoreDifferences=true
+  # The chart generates these certs with random keys on every render; without
+  # this ArgoCD would rotate them on each sync.
+  ignoreDifferences:
+    - kind: Secret
+      name: cilium-ca
+      namespace: kube-system
+      jsonPointers:
+        - /data
+    - kind: Secret
+      name: hubble-server-certs
+      namespace: kube-system
+      jsonPointers:
+        - /data
