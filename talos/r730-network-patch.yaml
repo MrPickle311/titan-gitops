@@ -1,0 +1,32 @@
+# Node-specific patch: Dell R730 (talos-u0c-uk3, 10.0.0.49): network over the 10 GbE port.
+#
+# eno1np0 (X710 port 1, 10 Gbit/s DAC to the MikroTik SFP+ port) and eno3 (I350 port 3,
+# 100 Mbit/s) in an active-backup bond: traffic goes over eno1np0, eno3 takes over if the
+# 10 GbE link drops. No LACP: the MikroTik only needs both ports in the same bridge.
+# Static address, the same as the DHCP lease had: the bond takes a MAC of its own, and a new
+# lease would change the node IP.
+#
+# Apply with an automatic rollback if the node becomes unreachable:
+#   talosctl patch mc -n 10.0.0.49 -e 10.0.0.49 --patch @r730-network-patch.yaml --mode=try --timeout 3m
+# then, once it works, for good:
+#   talosctl patch mc -n 10.0.0.49 -e 10.0.0.49 --patch @r730-network-patch.yaml --mode=auto
+machine:
+  network:
+    interfaces:
+      - interface: bond0
+        bond:
+          mode: active-backup
+          interfaces:
+            - eno1np0
+            - eno3
+          primary: eno1np0
+          miimon: 100
+        dhcp: false
+        addresses:
+          - 10.0.0.49/24
+        routes:
+          - network: 0.0.0.0/0
+            gateway: 10.0.0.1
+    nameservers:
+      - 1.1.1.1
+      - 8.8.8.8

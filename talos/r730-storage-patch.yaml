@@ -1,0 +1,48 @@
+# Node-specific patch: Dell R730 (talos-u0c-uk3, 10.0.0.49): two SAS 3TB HDDs
+# (HUS723030ALS640, behind PERC H730 in Non-RAID mode) + one NVMe.
+# One UserVolumeConfig = one volume on one disk, so each disk gets its own
+# document, pinned by WWID (stable across reboots, unlike /dev/sdX letters).
+# Mounted at /var/mnt/<name>; register each path as a disk of this node in Longhorn.
+# Apply: talosctl patch mc -n 10.0.0.49 -e 10.0.0.49 --patch @r730-storage-patch.yaml
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: longhorn-data
+provisioning:
+  diskSelector:
+    match: disk.wwid == 'naa.5000cca03e62a790'
+  minSize: 10GB
+filesystem:
+  type: xfs
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: longhorn-data2
+provisioning:
+  diskSelector:
+    match: disk.wwid == 'naa.5000cca03e67a3c4'
+  minSize: 10GB
+filesystem:
+  type: xfs
+---
+# NVMe (Samsung MZVLB512HAJQ, 512 GB): fast tier, register in Longhorn with tag `ssd`.
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: longhorn-fast
+provisioning:
+  diskSelector:
+    match: disk.wwid == 'eui.0025388981ba907a'
+  minSize: 10GB
+filesystem:
+  type: xfs
+---
+# Temporary: one-off backup target before Cilium migration (BACKUP-PLAN.md).
+# NVMe (Samsung MZVLB512HBJQ, 512 GB). NOT registered in Longhorn.
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: backup
+provisioning:
+  diskSelector:
+    match: disk.wwid == 'eui.0025388521b4e73e'
+  minSize: 10GB
+filesystem:
+  type: xfs
