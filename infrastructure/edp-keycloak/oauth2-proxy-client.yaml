@@ -23,3 +23,4 @@ spec:
     - "https://registry-ui.homelab/oauth2/callback"
     - "https://homepage.homelab/oauth2/callback"
     - "https://dashboard.homelab/oauth2/callback"
+    - "https://hubble.homelab/oauth2/callback"

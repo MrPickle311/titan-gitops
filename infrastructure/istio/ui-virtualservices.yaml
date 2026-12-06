@@ -185,6 +185,31 @@ spec:
 apiVersion: networking.istio.io/v1alpha3
 kind: VirtualService
 metadata:
+  name: hubble-ui
+  namespace: istio-system
+spec:
+  hosts:
+  - "hubble.homelab"
+  gateways:
+  - main-gateway
+  http:
+  - match:
+    - uri:
+        prefix: /oauth2/
+    route:
+    - destination:
+        host: oauth2-proxy.security.svc.cluster.local
+        port:
+          number: 4180
+  - route:
+    - destination:
+        host: hubble-ui.kube-system.svc.cluster.local
+        port:
+          number: 80
+---
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
   name: dashboard-ui
   namespace: istio-system
 spec:
