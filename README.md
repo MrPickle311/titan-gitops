@@ -13,7 +13,6 @@ GitOps repository for the Titan homelab Kubernetes cluster. All infrastructure a
 | TLS | cert-manager with self-signed homelab CA |
 | Storage | OpenEBS hostpath provisioner |
 | Load Balancer | MetalLB (L2 mode, range `10.0.0.200–10.0.0.254`) |
-| Cluster Management | Rancher |
 
 ---
 

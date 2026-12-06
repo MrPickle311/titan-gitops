@@ -113,6 +113,7 @@ Dashboards are stored as JSON files under `dashboards/` and loaded into Grafana 
 
 | File | Dashboard Name | Data Sources Used |
 |---|---|---|
+| `cnpg.json` | CloudNativePG (official, cloudnative-pg/grafana-dashboards) | Prometheus |
 | `kafka-data.json` | Kafka Data | Kafka, Prometheus |
 | `kafka-exporter-overview.json` | Kafka Exporter Overview (ID 7589) | Prometheus |
 | `postgres.json` | PostgreSQL Overview | Prometheus |

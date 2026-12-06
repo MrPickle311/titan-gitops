@@ -7,6 +7,8 @@ Database workloads deployed via dedicated ArgoCD Applications. Each component is
 | Component | Chart / Type | Namespace | Version |
 |---|---|---|---|
 | Postgres | Bitnami `postgresql` Helm | `databases` | see `postgres-app.yaml` |
+| CloudNativePG Operator | CNPG Helm Chart | `cnpg-system` | see `cnpg-operator-app.yaml` |
+| CNPG Clusters | Custom Manifests | `databases` | `cnpg-cluster-app.yaml` (5 clusters) |
 | Redis | Bitnami `redis-cluster` Helm | `databases` | see `redis-app.yaml` |
 | Kafka | Bitnami `kafka` Helm | `messaging` | see `kafka.yaml` |
 | Kafka UI | Custom manifests | `messaging` | `kafka-ui/manifests.yaml` |
