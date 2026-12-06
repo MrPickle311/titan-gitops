@@ -4,9 +4,9 @@
 #
 #   class               selector    disks
 #   longhorn-nvme       nvme        NVMe: /var/lib/longhorn on sad-s24/sie-ons/wdp-fwu (shares system disk),
-#                                   longhorn-fast on u0c-uk3
+#                                   longhorn-fast/-fast2 on u0c-uk3 (2x 512GB, tags nvme,ssd)
 #   longhorn-sata-ssd   ssd,sata    SATA SSD extra-disk on sad-s24/sie-ons/wdp-fwu
-#   longhorn-sas-hdd    hdd,sas     u0c-uk3 longhorn-data/-data2 (2x 3TB SAS)
+#   longhorn-sas-hdd    hdd,sas     u0c-uk3 longhorn-data/-data2/-data3 (3x 3TB SAS)
 #   longhorn-sata-hdd   hdd,sata    u0c-uk3 default-disk (1TB SATA, shares system disk)
 # Default class `longhorn` has no selector and lands on any disk.
 apiVersion: storage.k8s.io/v1

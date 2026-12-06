@@ -35,11 +35,24 @@ provisioning:
 filesystem:
   type: xfs
 ---
-# Temporary: one-off backup target before Cilium migration (BACKUP-PLAN.md).
-# NVMe (Samsung MZVLB512HBJQ, 512 GB). NOT registered in Longhorn.
+# Third SAS HDD (Seagate ST33000650SS, 3 TB): Longhorn disk tagged hdd,sas
+# (longhorn-sas-hdd). Shipped with leftover Windows partitions - wiped with
+# `talosctl wipe disk sdc --drop-partition` before first provisioning.
 apiVersion: v1alpha1
 kind: UserVolumeConfig
-name: backup
+name: longhorn-data3
+provisioning:
+  diskSelector:
+    match: disk.wwid == 'naa.5000c500415ebf43'
+  minSize: 10GB
+filesystem:
+  type: xfs
+---
+# Second NVMe (Samsung MZVLB512HBJQ, 512 GB): Longhorn disk tagged nvme
+# (longhorn-nvme). Was the temporary pre-Cilium backup volume, wiped after.
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: longhorn-fast2
 provisioning:
   diskSelector:
     match: disk.wwid == 'eui.0025388521b4e73e'

@@ -13,7 +13,7 @@ Talos Linux machine configuration files. Applied directly via `talosctl` against
 | `patch-node2.yaml` | Node-specific hostname and network patch for node2 |
 | `patch-worker1.yaml` | Node-specific hostname and network patch for worker1 |
 | `patch-storage.yaml` | Enables OpenEBS hostpath requirements at OS level |
-| `r730-storage-patch.yaml` | Dell R730 (`talos-u0c-uk3`): two SAS 3TB disks as `UserVolumeConfig` `longhorn-data` / `longhorn-data2` (+ NVMe `longhorn-fast`), pinned by WWID (one volume per config = one disk) |
+| `r730-storage-patch.yaml` | Dell R730 (`talos-u0c-uk3`): three SAS 3TB disks as `UserVolumeConfig` `longhorn-data` / `longhorn-data2` / `longhorn-data3` (+ two NVMe `longhorn-fast` / `longhorn-fast2`), pinned by WWID (one volume per config = one disk) |
 | `patch-local-docker-registry.yaml` | Configures Talos container runtime to trust `registry.homelab` without public TLS verification |
 | `talosconfig` | `talosctl` client config — contains cluster endpoint and client certificates |
 

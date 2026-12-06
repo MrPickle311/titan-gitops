@@ -181,11 +181,12 @@ kubectl -n longhorn-system patch backuptarget default --type merge \
 
 - [ ] [CILIUM-MIGRATION.md](CILIUM-MIGRATION.md) od kroku 2. Migracja nie rusza danych: wolumeny i PV zostają na dyskach, a backup jest tylko zabezpieczeniem.
 
-### 8. Sprzątanie (po kilku dniach stabilnej pracy na Cilium)
+### 8. Sprzątanie (zrobione 2026-12-06)
 
-- [ ] `kubectl delete ns backup` i sekret `longhorn-system/backup-s3`, wyczyścić `backuptarget default`.
-- [ ] Usunąć dokument `backup` z `talos/r730-storage-patch.yaml` albo zostawić dysk pod przyszły stały backup.
-- [ ] Usunąć z Longhorna wpisy backupów (UI → Backup), jeśli dane na dysku są kasowane.
+- [x] Backup target Longhorna wyczyszczony (Longhorn sam usunął wpisy Backup/BackupVolume, bez kasowania danych przez S3), namespace `backup` i sekret `longhorn-system/backup-s3` usunięte.
+- [x] Snapshoty `pre-cilium-*` usunięte. 39 z 43 zostaje w stanie `markRemoved`: to jedyne snapshoty swoich wolumenów (rodzic `volume-head`), Longhorn scali je przy następnym snapshocie danego wolumenu.
+- [x] Wolumen `backup` usunięty z Talosa, `nvme0n1` wyczyszczony i dołączony do Longhorna jako `longhorn-fast2` (tagi `nvme,ssd`). **Backup sprzed migracji nie istnieje** - sekcja „Restore” niżej jest już tylko historyczna.
+- [x] Przy okazji HDD `sdc` (3 TB SAS, puste partycje Windows) wyczyszczony i dołączony jako `longhorn-data3` (tagi `hdd,sas`, klasa `longhorn-sas-hdd`).
 
 ## Restore (gdyby było potrzebne)
 
