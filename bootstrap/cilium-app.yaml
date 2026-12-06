@@ -68,6 +68,18 @@ spec:
           annotations: {k8s-sidecar-target-directory: network, argocd.argoproj.io/sync-options: ServerSideApply=true}
         hubble:
           enabled: true
+          # Hubble server/relay mTLS certs from cert-manager, not the chart's
+          # `helm` method: that one generates a new random CA on every render,
+          # so under ArgoCD the relay client cert ended up signed by a different
+          # CA than the agents' server cert (x509: unknown authority).
+          # On a fresh cluster these stay pending until cert-manager is up.
+          tls:
+            auto:
+              method: certmanager
+              certManagerIssuerRef:
+                group: cert-manager.io
+                kind: ClusterIssuer
+                name: homelab-ca-issuer
           relay:
             enabled: true
           # UI not exposed - use: kubectl -n kube-system port-forward svc/hubble-ui 12000:80
@@ -96,23 +108,3 @@ spec:
       # prune off on purpose: a bad render must not delete CNI resources.
       prune: false
       selfHeal: true
-    syncOptions:
-      - RespectIgnoreDifferences=true
-  # The chart generates these certs with random keys on every render; without
-  # this ArgoCD would rotate them on each sync.
-  ignoreDifferences:
-    - kind: Secret
-      name: cilium-ca
-      namespace: kube-system
-      jsonPointers:
-        - /data
-    - kind: Secret
-      name: hubble-server-certs
-      namespace: kube-system
-      jsonPointers:
-        - /data
-    - kind: Secret
-      name: hubble-relay-client-certs
-      namespace: kube-system
-      jsonPointers:
-        - /data
