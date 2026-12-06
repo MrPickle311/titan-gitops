@@ -54,6 +54,9 @@ spec:
         metrics:
           serviceMonitor:
             enabled: true
+            # Prometheus only selects ServiceMonitors with this label.
+            additionalLabels:
+              release: kube-prometheus-stack
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: longhorn-system

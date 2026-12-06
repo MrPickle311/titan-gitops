@@ -8,5 +8,5 @@ resources:
   - argo-workflows-rbac.yaml
   - workflow-rbac.yaml
   - longhorn-storageclasses.yaml
-  - longhorn-allow-platform-dashboard.yaml
+  - longhorn-networkpolicies.yaml
 
